@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快樂學習小天地</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            align-items: flex-start;
+        }
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            flex: 1;
+            min-width: 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h1 {
+            font-size: 2rem;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #ffe0e0;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .tab-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f0f0f0;
+            color: #666;
+        }
+        .tab-btn:hover { transform: scale(1.05); }
+        .tab-btn.active {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+        .game-panel { display: none; }
+        .game-panel.active { display: block; }
+
+        /* 數字 */
+        .number-display {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin: 20px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .number-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .num-card {
+            width: 65px; height: 65px;
+            background: #74b9ff;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 3px 10px rgba(116,185,255,0.3);
+        }
+        .num-card:hover { transform: scale(1.1); }
+        .num-card.correct { background: #00b894; }
+        .num-card.wrong {
+            animation: shake 0.5s;
+            background: #fd79a8;
+        }
+
+        /* 動物 */
+        .score {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .animal-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .animal-card {
+            aspect-ratio: 1;
+            background: #dfe6e9;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        .animal-card:hover { transform: scale(1.05); }
+        .animal-card.flipped { background: #a29bfe; color: white; }
+        .animal-card.matched { background: #00b894; color: white; cursor: default; opacity: 0.6; }
+        .animal-card .animal-label { font-size: 0.7rem; margin-top: 3px; }
+
+        /* 數學 */
+        .math-question {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #6c5ce7;
+            margin: 30px 0;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .math-input {
+            width: 120px;
+            padding: 12px 20px;
+            font-size: 1.8rem;
+            border: 3px solid #dfe6e9;
+            border-radius: 15px;
+            text-align: center;
+            outline: none;
+        }
+        .math-input:focus { border-color: #6c5ce7; }
+
+        /* 通用 */
+        .btn {
+            padding: 12px 35px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 10px 5px;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(255,107,107,0.4); }
+        .btn.green { background: #00b894; }
+        .btn.purple { background: #6c5ce7; }
+        .btn.blue { background: #74b9ff; }
+
+        .message {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 15px;
+            min-height: 50px;
+        }
+        .message.success { color: #00b894; }
+        .message.error { color: #fd79a8; }
+        .message.info { color: #6c5ce7; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* 心得區塊 */
+        .sidebar {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            width: 340px;
+            flex-shrink: 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+        .sidebar h2 {
+            font-size: 1.4rem;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .sidebar p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .wrapper { flex-direction: column-reverse; }
+            .sidebar {
+                width: 100%;
+                max-height: none;
+            }
+            .animal-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <!-- 遊戲區 -->
+    <div class="container">
+        <h1>🎮 快樂學習小天地</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-game="number">🔢 數字</button>
+            <button class="tab-btn" data-game="animal">🐾 動物配對</button>
+            <button class="tab-btn" data-game="math">➕ 簡單數學</button>
+        </div>
+
+        <div class="game-panel active" id="panel-number">
+            <div class="number-display" id="numTarget">?</div>
+            <div class="number-grid" id="numGrid"></div>
+            <div class="message info" id="numMsg">找出正確的數字！</div>
+            <button class="btn blue" onclick="initNumber()">🔄 重新開始</button>
+        </div>
+
+        <div class="game-panel" id="panel-animal">
+            <div class="score" id="aniScore">配對成功：0 / 4</div>
+            <div class="animal-grid" id="aniGrid"></div>
+            <div class="message info" id="aniMsg">點擊卡片翻開</div>
+            <button class="btn blue" onclick="initAnimal()">🔄 重新開始</button>
+        </div>
+
+        <div class="game-panel" id="panel-math">
+            <div class="math-question" id="mathQ">3 + 5 = ?</div>
+            <div class="input-group">
+                <input type="number" class="math-input" id="mathInput" placeholder="?" onkeydown="if(event.key==='Enter')checkMath()">
+                <button class="btn purple" onclick="checkMath()">✓ 確認</button>
+            </div>
+            <div class="score" id="mathScore">答對：0 題</div>
+            <div class="message info" id="mathMsg">輸入答案後按確認</div>
+            <button class="btn green" onclick="nextMath()">🔄 下一題</button>
+        </div>
+    </div>
+
+    <!-- 心得區 -->
+    <div class="sidebar">
+        <h2>📝 製作心得</h2>
+        <p>這次製作「快樂學習小天地」兒童遊戲學習網頁，讓我獲益良多。從最初的發想、規劃，到最後的程式實作與調整，每一個環節都充滿了學習與成長。</p>
+        <p><b>動機與目標</b><br>
+        製作這個網頁的初衷，是希望能夠為兒童打造一個寓教於樂的學習平台。傳統的學習方式對孩子來說往往較為枯燥，如果能將遊戲與學習結合，就能讓孩子在玩樂中自然吸收知識。因此我決定設計三個遊戲：數字辨識、動物配對和簡單數學，分別訓練孩子的數字敏感度、記憶力和基礎運算能力。</p>
+        <p><b>技術選擇</b><br>
+        我選擇使用純粹的 HTML、CSS 和 JavaScript 來開發，不需要任何外部套件或框架。這讓整個網頁輕量化，打開瀏覽器就能直接使用，非常適合兒童操作。CSS 的部分運用了漸層背景、圓角設計和活潑的色彩搭配，營造出歡樂友善的視覺感受。JavaScript 則負責所有的遊戲邏輯，包括隨機出題、點擊互動、動畫回饋以及計分系統。</p>
+        <p><b>遊戲設計理念</b><br>
+        三個遊戲各有不同的設計重點。數字遊戲強調視覺辨識，讓孩子從九個數字中找出指定目標；動物配對則是經典的記憶翻牌遊戲，訓練短期記憶與專注力；簡單數學採用隨機加減法，並逐步累計答對題數，讓孩子感受到進步的成就感。在使用者體驗上，我特別注重即時回饋：答對了出現綠色動畫與鼓勵訊息，答錯了則有輕微晃動並提示再試一次。這種正向增強機制能夠提升孩子的學習動機，減少挫折感。</p>
+        <p><b>遇到的挑戰</b><br>
+        在開發過程中，最大的挑戰是如何將遊戲做得既簡單又有趣。兒童的注意力時間較短，遊戲規則必須直觀易懂，操作方式要直覺。我反覆調整了按鈕大小、色彩對比和字體粗細，確保在手機和電腦上都有良好的顯示效果。此外，動物配對的翻牌動畫時機也需要精確控制，才能讓遊戲流暢進行。</p>
+        <p><b>心得總結</b><br>
+        透過這次的實作，我不僅複習了前端開發的基礎技術，更深刻體會到「好的設計來自於對使用者的理解」。為兒童設計產品時，必須站在他們的角度思考，用他們能理解的方式呈現資訊。未來如果還有機會擴充，我希望加入更多遊戲類型，例如注音符號、英文單字或簡單的邏輯推理題，讓這個學習平台更加豐富多元。這次的經驗讓我明白，技術只是工具，真正重要的是如何運用技術來創造價值、幫助他人。看到孩子們在遊戲中露出笑容、開心學習，就是最大的成就感來源。</p>
+    </div>
+</div>
+
+<script>
+    let numTarget = 0;
+    function initNumber() {
+        numTarget = Math.floor(Math.random() * 9) + 1;
+        document.getElementById('numTarget').textContent = numTarget;
+        const msg = document.getElementById('numMsg');
+        msg.textContent = '找出正確的數字！';
+        msg.className = 'message info';
+        const grid = document.getElementById('numGrid');
+        grid.innerHTML = '';
+        const nums = [1,2,3,4,5,6,7,8,9];
+        for (let i = nums.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [nums[i], nums[j]] = [nums[j], nums[i]];
+        }
+        nums.forEach(n => {
+            const card = document.createElement('div');
+            card.className = 'num-card';
+            card.textContent = n;
+            card.onclick = () => {
+                if (card.classList.contains('correct')) return;
+                if (n === numTarget) {
+                    card.classList.add('correct');
+                    msg.textContent = `🎉 答對了！數字 ${numTarget} 正確！`;
+                    msg.className = 'message success';
+                    setTimeout(() => {
+                        document.querySelectorAll('.num-card').forEach(c => c.classList.remove('correct'));
+                        initNumber();
+                    }, 1800);
+                } else {
+                    card.classList.add('wrong');
+                    msg.textContent = '❌ 再試一次～';
+                    msg.className = 'message error';
+                    setTimeout(() => card.classList.remove('wrong'), 500);
+                }
+            };
+            grid.appendChild(card);
+        });
+    }
+
+    const animals = [
+        { emoji: '🐶', name: '小狗' }, { emoji: '🐱', name: '小貓' },
+        { emoji: '🐰', name: '兔子' }, { emoji: '🐼', name: '熊貓' },
+        { emoji: '🦁', name: '獅子' }, { emoji: '🐸', name: '青蛙' },
+        { emoji: '🐵', name: '猴子' }, { emoji: '🦊', name: '狐狸' }
+    ];
+    let aniCards, aniFlipped, aniMatched, aniTotal;
+
+    function initAnimal() {
+        const pick = animals.slice(0, 4);
+        aniTotal = pick.length;
+        aniCards = [...pick, ...pick];
+        for (let i = aniCards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [aniCards[i], aniCards[j]] = [aniCards[j], aniCards[i]];
+        }
+        aniFlipped = [];
+        aniMatched = 0;
+        document.getElementById('aniScore').textContent = `配對成功：0 / ${aniTotal}`;
+        const msg = document.getElementById('aniMsg');
+        msg.textContent = '點擊卡片翻開';
+        msg.className = 'message info';
+        const grid = document.getElementById('aniGrid');
+        grid.innerHTML = '';
+        aniCards.forEach((animal, idx) => {
+            const card = document.createElement('div');
+            card.className = 'animal-card';
+            card.dataset.idx = idx;
+            card.dataset.animal = animal.emoji;
+            card.innerHTML = '❓';
+            card.onclick = () => {
+                if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+                if (aniFlipped.length >= 2) return;
+                card.classList.add('flipped');
+                card.innerHTML = `${animal.emoji}<div class="animal-label">${animal.name}</div>`;
+                aniFlipped.push(card);
+                if (aniFlipped.length === 2) {
+                    const a1 = aniFlipped[0].dataset.animal;
+                    const a2 = aniFlipped[1].dataset.animal;
+                    if (a1 === a2 && aniFlipped[0] !== aniFlipped[1]) {
+                        aniFlipped.forEach(c => { c.classList.remove('flipped'); c.classList.add('matched'); });
+                        aniMatched++;
+                        document.getElementById('aniScore').textContent = `配對成功：${aniMatched} / ${aniTotal}`;
+                        msg.textContent = '🎉 配對成功！';
+                        msg.className = 'message success';
+                        aniFlipped = [];
+                        if (aniMatched === aniTotal) {
+                            setTimeout(() => { msg.textContent = '🎊 全部配對完成！好棒！'; }, 300);
+                        }
+                    } else {
+                        msg.textContent = '❌ 不一樣，再試一次';
+                        msg.className = 'message error';
+                        setTimeout(() => {
+                            aniFlipped.forEach(c => { c.classList.remove('flipped'); c.innerHTML = '❓'; });
+                            aniFlipped = [];
+                            msg.textContent = '繼續配對！';
+                            msg.className = 'message info';
+                        }, 800);
+                    }
+                }
+            };
+            grid.appendChild(card);
+        });
+    }
+
+    let mathAns = 0, mathOk = 0;
+    function nextMath() {
+        const ops = ['+', '-'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let a, b;
+        if (op === '+') {
+            a = Math.floor(Math.random() * 10) + 1;
+            b = Math.floor(Math.random() * 10) + 1;
+            mathAns = a + b;
+        } else {
+            a = Math.floor(Math.random() * 10) + 1;
+            b = Math.floor(Math.random() * a) + 1;
+            mathAns = a - b;
+        }
+        document.getElementById('mathQ').textContent = `${a} ${op} ${b} = ?`;
+        document.getElementById('mathInput').value = '';
+        document.getElementById('mathInput').focus();
+        const msg = document.getElementById('mathMsg');
+        msg.textContent = '輸入答案後按確認！';
+        msg.className = 'message info';
+    }
+    function checkMath() {
+        const input = document.getElementById('mathInput');
+        const msg = document.getElementById('mathMsg');
+        const val = parseInt(input.value);
+        if (isNaN(val)) {
+            msg.textContent = '⚠️ 請輸入數字！';
+            msg.className = 'message error';
+            return;
+        }
+        if (val === mathAns) {
+            mathOk++;
+            msg.textContent = '🎉 答對了！好聰明！';
+            msg.className = 'message success';
+            document.getElementById('mathScore').textContent = `答對：${mathOk} 題`;
+            setTimeout(nextMath, 1200);
+        } else {
+            msg.textContent = `❌ 不對喔，答案是 ${mathAns}`;
+            msg.className = 'message error';
+            setTimeout(nextMath, 1500);
+        }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + this.dataset.game).classList.add('active');
+        });
+    });
+
+    initNumber();
+    initAnimal();
+    nextMath();
+</script>
+</body>
+</html>
